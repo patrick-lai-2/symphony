@@ -32,6 +32,9 @@ func TestRenderWorkflowUsesEnvForSecrets(t *testing.T) {
 	if !contains(workflow, "    - \"In Progress\"") || !contains(workflow, "root: \"/tmp/symphony-workspaces\"") {
 		t.Fatalf("workflow should quote YAML strings without escaping: %s", workflow)
 	}
+	if !contains(workflow, "${CODEX_BIN:-codex}") || !contains(workflow, "/opt/homebrew/bin:/usr/local/bin") {
+		t.Fatalf("workflow should launch codex with a deterministic PATH: %s", workflow)
+	}
 }
 
 func TestDefaultWorkspaceRootUsesHomeSymphonyDemoSlug(t *testing.T) {

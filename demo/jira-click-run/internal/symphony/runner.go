@@ -65,6 +65,21 @@ func BundledSymphonyPath() string {
 	return ""
 }
 
+func DefaultCodexPath() string {
+	if path, err := exec.LookPath("codex"); err == nil {
+		return path
+	}
+	for _, candidate := range []string{
+		"/opt/homebrew/bin/codex",
+		"/usr/local/bin/codex",
+	} {
+		if fileExists(candidate) {
+			return candidate
+		}
+	}
+	return "codex"
+}
+
 func DefaultWorkspaceRoot(slugParts ...string) string {
 	base, err := os.UserHomeDir()
 	if err != nil {
@@ -140,6 +155,7 @@ func (r *Runner) Start(ctx context.Context, cfg Config) (string, error) {
 		"JIRA_EMAIL="+cfg.Email,
 		"JIRA_API_TOKEN="+cfg.APIToken,
 		"PROJECT_REPO="+cfg.ProjectRepo,
+		"CODEX_BIN="+DefaultCodexPath(),
 	)
 	cmd.Env = withBundledErlangPath(cmd.Env)
 	cmd.Stdout = lockedWriter{runner: r}
@@ -267,7 +283,7 @@ agent:
   max_turns: 20
 
 codex:
-  command: codex --config shell_environment_policy.inherit=all app-server
+  command: PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH" "${CODEX_BIN:-codex}" --config shell_environment_policy.inherit=all app-server
   approval_policy: never
   thread_sandbox: workspace-write
   turn_sandbox_policy:
